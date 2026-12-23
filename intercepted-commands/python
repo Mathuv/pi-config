@@ -1,5 +1,19 @@
 #!/bin/bash
 
+# Stop in a pipenv project: `uv run` replaces the pipenv .venv with an empty one.
+dir="$(pwd -P)"
+while [ "$dir" != "/" ]; do
+    if [ -f "$dir/Pipfile" ]; then
+        echo "Error: '$(basename "$0")' is disabled here, because $dir is a pipenv project and uv deletes its .venv." >&2
+        echo "" >&2
+        echo "  To run project code: PIPENV_VENV_IN_PROJECT=1 pipenv run python ..." >&2
+        echo "  To run another script: change to a folder outside the project first, for example /tmp" >&2
+        echo "" >&2
+        exit 1
+    fi
+    dir="$(dirname "$dir")"
+done
+
 # Check for disallowed module invocations
 for arg in "$@"; do
     case "$arg" in
